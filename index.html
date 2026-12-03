@@ -635,7 +635,7 @@ const REL=[{x:50,y:66},{x:27,y:47},{x:50,y:28},{x:73,y:47}],FLY=[[0,180],[-200,0
 const hsort=a=>a.slice().sort((x,y)=>hS(x)-hS(y)||hR(y)-hR(x));
 const hkw=()=>{try{return +localStorage.hw||0}catch(e){return 0}};
 /* ---------- engine (runs on the host / solo) ---------- */
-function hkNew(ty,nm){HG={g:(HG?HG.g:0)+1,bt:0,ty,nm,h:[],f5:[],hk:Math.random()*4|0,tr:-1,t:0,tk:[],ld:-1,tw:[0,0],pt:[0,0],ph:'trump',col:-1,rd:1,over:-1,rw:-1};HK.rec=0;hkDeal()}
+function hkNew(ty,nm){HG={g:(HK.gn=(HK.gn||0)+1),bt:0,ty,nm,h:[],f5:[],hk:Math.random()*4|0,tr:-1,t:0,tk:[],ld:-1,tw:[0,0],pt:[0,0],ph:'trump',col:-1,rd:1,over:-1,rw:-1};HK.rec=0;hkDeal()}
 function hkDeal(){const d=shuf(Array.from({length:52},(x,i)=>i));HG.h=[0,1,2,3].map(i=>hsort(d.slice(i*13,i*13+13)));HG.f5=hsort(d.slice(HG.hk*13,HG.hk*13+5));
 HG.tr=-1;HG.ph='trump';HG.t=HG.hk;HG.tk=[];HG.ld=-1;HG.tw=[0,0];HG.col=-1;HG.rw=-1;hkBc();hkNext()}
 const hkVal=c=>(hS(c)==HG.tr?100:hS(c)==HG.ld?0:-100)+hR(c);
@@ -664,7 +664,7 @@ if(!HG.tk.length){const nt=legal.filter(c=>hS(c)!=HG.tr);pick=nt.length?nt.slice
 else{let w=HG.tk[0];for(const x of HG.tk)if(hkVal(x.c)>hkVal(w.c))w=x;const ls=legal.slice().sort((a,b)=>hkVal(a)-hkVal(b));
 if(w.s%2==s%2)pick=ls[0];else{const bt=ls.filter(c=>hkVal(c)>hkVal(w.c));pick=bt.length?bt[0]:ls[0]}}
 hkAct(s,{a:'hplay',c:pick})}
-function hkStart(ty,nm){inG=0;lz(0);$('hm').hidden=true;$('uo').hidden=true;$('go').hidden=true;$('hko').hidden=true;$('hkz').textContent='';HK.on={};HK.sig='';hkNew(ty,nm)}
+function hkStart(ty,nm){inG=0;lz(0);$('hm').hidden=true;$('uo').hidden=true;$('go').hidden=true;$('hko').hidden=true;document.querySelectorAll('#hkz .hc.tb').forEach(e=>e.remove());HK.on={};HK.sig='';hkNew(ty,nm)}
 function hokmSolo(){NET=null;hkStart(['h','b','b','b'],[myn(),_('bot')+' 1',_('partner'),_('bot')+' 2'])}
 function hkStartNet(){const pr=NET.peers.filter(p=>p.conn.open),order=[2,1,3],ty=['h','b','b','b'],nm=[myn(),_('bot')+' 1',_('partner'),_('bot')+' 2'];
 pr.forEach((p,i)=>{p.hs=order[i];ty[order[i]]='h';nm[order[i]]=p.name});hkStart(ty,nm)}
