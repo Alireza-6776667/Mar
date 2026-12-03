@@ -296,7 +296,7 @@ html{background:#000}
 <div id="hk" hidden><div id="hkt"><button id="hkb" class="hkbk">‹</button><div id="hks"></div><div id="hkt2"></div></div>
 <div id="hkz"><div id="hse"></div><div id="hkm"></div></div>
 <div id="hkp" hidden></div><div id="hkd"></div>
-<div id="hko" hidden><div class="gcard"><div id="hot"></div><div id="hos"></div><button class="gbig" id="hoa"></button><div class="grow"><button id="hoh"></button></div></div></div></div>
+<div id="hko" hidden><div class="gcard"><div class="stk" id="hok"></div><div id="hot"></div><div id="hos"></div><button class="gbig" id="hoa"></button><div class="grow"><button id="hoh"></button></div></div></div></div>
 <div id="shp" hidden><div class="hwh"><h3 id="sht"></h3><button id="shx">✕</button></div><div id="shc"></div></div>
 <div id="jn" hidden><div id="jbox"><div class="stk" id="jk">🔒</div><h3 id="jt"></h3><p id="jd"></p><button class="gbig" id="jj"></button><button class="sec2" id="jc2"></button></div></div>
 <div id="tt" hidden></div>
@@ -317,7 +317,7 @@ try{best=+localStorage.sb||0}catch(e){}
 $('bs').textContent=best;
 function hs(){if(!vib)return;try{TG.HapticFeedback.selectionChanged()}catch(e){}}
 function hp(k){if(!vib)return;try{k?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred('light')}catch(e){}}
-function sync(i,cb){try{TG.Serverless.call('sync',i,(e,r)=>cb&&cb(e,r))}catch(e){cb&&cb(e)}}
+function sync(o,cb){api('sync',o||{}).then(r=>cb&&cb(null,r)).catch(e=>cb&&cb(e))}
 function ab(r){if(r&&r.overall&&r.overall.best>best){best=r.overall.best;$('bs').textContent=best}}
 const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 let lp='daily',lm=0,lc=null;
@@ -519,7 +519,7 @@ catch(e){say('error: '+e.message)}}
 const EMO={'💯':['💯','hundred'],'🏆':['🏆','trophy'],'💡':['💡','bulb'],'▶️':['▶️','▶','play'],'✨':['✨','sparkles'],'🏬':['🏬','store']};
 function emo(e){const x=E('span','em',e);if(EMO[e])lot(x,EMO[e],e);return x}
 function lab(el,pre,text,post){el.textContent='';if(pre)el.append(emo(pre),' ');el.append(text);if(post)el.append(' ',emo(post))}
-const ORD=['snake','uno'];let swb=0;
+const ORD=['snake','uno','hokm'];let swb=0;
 function pick(k){if(k==sel||swb)return;swb=1;const f=$('fx'),d=ORD.indexOf(k)>ORD.indexOf(sel)?1:-1;
 f.className=d>0?'o-l':'o-r';
 setTimeout(()=>{selg(k);f.className=d>0?'i-r':'i-l';setTimeout(()=>{f.className='';swb=0},320)},180)}
@@ -712,7 +712,7 @@ if(v.ph=='over'){const win=v.over==ps;if(!HK.rec){HK.rec=1;addH({g:'hokm',w:win?
 setTimeout(()=>{if(HV&&HV.ph=='over')hkOver()},900)}else{HK.rec=0;$('hko').hidden=true}}
 function hkOver(){const v=HV,ps=v.me%2,win=v.over==ps,host=!NET||NET.role=='host';
 lab($('hot'),0,win?_('hk_win'):_('hk_lose'),win?'🏆':0);$('hot').className=win?'win':'';$('hos').textContent=v.pt[ps]+' – '+v.pt[1-ps];
-$('hoa').hidden=!host;$('how').hidden=host;$('hko').hidden=false;win?lot($('hok'),['💯','hundred'],'💯'):lot($('hok'),'lose','😢')}
+$('hoa').hidden=!host;$('hko').hidden=false;win?lot($('hok'),['💯','hundred'],'💯'):lot($('hok'),'lose','😢')}
 ['♠','♥','♣','♦'].forEach((s,i)=>{const b=E('button','suitb'+(i%2?' red':''),s);b.onclick=()=>hkSend({a:'hsuit',s:i});$('hkp').append(b)});
 $('hkb').onclick=()=>home();
 $('hoa').onclick=()=>{$('hko').hidden=true;NET?hkStartNet():hokmSolo()};$('hoh').onclick=()=>home();
@@ -815,7 +815,9 @@ $('f1').textContent=_('snake');$('f2').textContent=_('solo1');$('bl').textConten
 $('ux').textContent=_('home');$('sh').textContent=_('set');$('l1').textContent=_('lang');$('l2').textContent=_('theme');$('l3').textContent=_('vib');$('ga').textContent=_('again');$('gsh').textContent='📤 '+_('shr');$('gh').textContent='🏠 '+_('bhome');$('ua').textContent=_('again');$('uh').textContent='🏠 '+_('bhome');$('uw').textContent=_('waitho');if(V&&V.w>=0)showUO();lab($('hwb'),'💡',_('hwt'));if(!$('hw').hidden)hwv();
 cbuild();mbuild();bsv();stabs();
 if(!$('lb').hidden){ltabs();lrender()}if(V&&!$('un').hidden)rv();if(!$('shp').hidden)shv();selg(sel)}
-function home(){lz(0);inG=0;inAr=0;$('go').hidden=true;$('uo').hidden=true;if(NET){try{NET.peer.destroy()}catch(e){}NET=null}U=null;V=null;$('lby').hidden=true;$('hm').hidden=false;$('un').hidden=true;selg(sel)}
+function home(){lz(0);inG=0;inAr=0;HG=null;HV=null;HK.on={};HK.sig='';
+['go','uo','hk','hko','hw','shp','ars','chs','frs','bsel'].forEach(i=>$(i).hidden=true);
+if(NET){try{NET.peer.destroy()}catch(e){}NET=null}U=null;V=null;$('lby').hidden=true;$('hm').hidden=false;$('un').hidden=true;selg(sel)}
 $('hb').onclick=home;
 $('ps').onclick=()=>{if(sel=='hokm'){hokmSolo();return}if(sel=='uno'){openBots();return}inAr=0;lz(1);inG=1;$('hm').hidden=true;init()};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button,.cd'))hp(0)},true);
