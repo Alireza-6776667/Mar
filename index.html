@@ -903,5 +903,30 @@ const AM=(()=>{try{const s=TG.initDataUnsafe.start_param||'';return /^a_[a-z0-9]
 if(/^[a-z0-9]{7}$/.test(AM))AMP=AM;
 probe().then(()=>boot());{const rm=new URLSearchParams(location.search).get('room')||(()=>{try{return TG.initDataUnsafe.start_param}catch(e){}})();if(rm&&/^[a-z0-9]{3,8}$/.test(rm)){sel='uno';selg('uno');joinRoom(rm)}}{const gm=new URLSearchParams(location.search).get('game');if(gm=='snake'){selg('snake');$('ps').onclick()}else if(gm=='uno')selg('uno')}sync({mode:0},(e,r)=>{if(!e)ab(r)});requestAnimationFrame(loop);
 </script>
+<script>
+/* hokm debug: paste right before </body> */
+(function(){
+var errs=[],was=false,q=function(i){return document.getElementById(i)};
+addEventListener('error',function(e){errs.push(e.message+' @'+e.lineno)});
+addEventListener('unhandledrejection',function(e){errs.push('promise: '+((e.reason&&e.reason.message)||e.reason))});
+function r(i){var e=q(i);if(!e)return i+': missing';var b=e.getBoundingClientRect(),s=getComputedStyle(e);
+return i+': y='+Math.round(b.top)+' h='+Math.round(b.height)+' kids='+e.children.length+' '+s.display+(s.opacity!='1'?' op='+s.opacity:'')+(s.visibility!='visible'?' '+s.visibility:'')}
+function report(){
+var z=q('hkz').getBoundingClientRect(),t=document.elementFromPoint(z.left+z.width/2,z.top+z.height/4);
+var us=document.querySelector('#hks .hsl.us b');
+var out=['screen '+innerWidth+'x'+innerHeight,'label: '+(us?us.textContent:'-'),r('hk'),r('hkt'),r('hkz'),r('hse'),r('hkd'),r('hkbar'),
+'on top: '+(t?t.tagName+'#'+t.id+'.'+t.className:'none'),'errors: '+(errs.join(' | ')||'none')].join('\n');
+var d=document.createElement('pre');d.id='dbg';d.textContent=out+'\n\n(tap to close)';
+d.style.cssText='position:fixed;left:8px;right:8px;top:35%;z-index:99999;background:#fff;color:#000;font:12px/1.5 monospace;padding:12px;border-radius:12px;white-space:pre-wrap;direction:ltr;text-align:left';
+d.onclick=function(){d.remove()};document.body.appendChild(d)}
+setInterval(function(){
+var h=q('hk'),on=!!h&&!h.hidden;
+/* pause Lottie stickers during Hokm, resume on the end screen */
+if(on&&window.lottie){q('hko').hidden?lottie.freeze():lottie.unfreeze()}
+if(on&&!was)setTimeout(report,1500);
+if(!on&&q('dbg'))q('dbg').remove();
+was=on},300)})();
+</script>
+
 </body>
 </html>
