@@ -1,3 +1,7 @@
+/* Hokm rooms: show the invite button and the room code box */
+(function(){var o=window.selg;if(!o)return;
+window.selg=function(k){o(k);if(k==='hokm'){document.getElementById('hl').textContent=_('inv');document.getElementById('jw').hidden=false}};
+if(sel==='hokm')window.selg(sel)})();
 /* gameVex motion layer: visual only, game logic is untouched */
 (function(){
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
