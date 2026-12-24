@@ -917,5 +917,81 @@ was=on},300)})();
 
 <script src="motion.js"></script>
 <script src="motion.js"></script>
+
+
+<script>
+/* gameVex hokm fx: trump sheet, card landing, trick collect */
+(function(){
+var st=document.createElement('style');
+st.textContent=`
+#hkp{display:none!important}
+#gvs{position:absolute;left:0;right:0;bottom:0;z-index:60;background:#1b1b1d;border-radius:26px 26px 0 0;padding:18px 14px calc(16px + var(--sb));text-align:center;box-shadow:0 -16px 50px #000;transition:transform .34s cubic-bezier(.4,0,.6,1);animation:gvUp .45s cubic-bezier(.2,.9,.25,1)}
+@keyframes gvUp{from{transform:translateY(100%)}}
+#gvs.out{transform:translateY(105%);pointer-events:none}
+#gvs em{display:inline-block;font-style:normal;background:#f5cf3d;color:#000;border-radius:8px;padding:2px 12px;font-size:12px;font-weight:700}
+#gvs h3{margin:8px 0 2px;font-size:24px}#gvs p{margin:0 0 12px;color:#999;font-size:13px}
+.gvc{display:flex;justify-content:center;gap:6px;margin-bottom:14px;direction:ltr}.gvc .pc{--w:52px;animation:gvC .4s cubic-bezier(.2,1.3,.4,1) backwards}
+@keyframes gvC{from{opacity:0;transform:translateY(30px) rotate(-10deg)}}
+.gvg{display:grid;grid-template-columns:1fr 1fr;gap:10px;direction:ltr}
+#gvs button{height:52px;border-radius:16px;border:2px solid #38383b;background:#252528;color:#fff;font:700 16px inherit;font-family:inherit;box-shadow:0 4px 0 #0a0a0a;transition:transform .15s,border-color .15s,background .25s}
+#gvs button i{font-style:normal;font-size:20px;margin-right:8px}#gvs button i.rd{color:#e8453c}
+#gvs button.on{border-color:#8db8f0;transform:translateY(2px);box-shadow:0 0 0 2px #8db8f055}
+#gvs .go{width:100%;margin-top:12px;border:0}#gvs .go:disabled{color:#777}#gvs .go:not(:disabled){background:#8db8f0;color:#08121f}
+.gvt{position:absolute!important;--w:64px;z-index:20;pointer-events:none}
+.gvt.gvb{background:repeating-linear-gradient(45deg,#1d2a44 0 5px,#2c3f66 5px 10px)!important;border-color:#dfe6f5}.gvt.gvb *{visibility:hidden}`;
+document.head.appendChild(st);
+var fa=function(){return lg=='fa'},q=function(i){return document.getElementById(i)};
+var mid=function(e){var b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
+function spot(rel){var z=q('hkz').getBoundingClientRect();return[z.left+z.width*REL[rel].x/100,z.top+z.height*REL[rel].y/100]}
+function seat(rel){var a=document.querySelector('#hse .hs'+rel+' .av2');return a?mid(a):spot(rel)}
+var T='translate(-50%,-50%) ';
+
+/* 1) card flies from the seat (or your finger) and settles */
+window.hkPut=function(c,s){
+if(HK.on[c])return;var rel=(s-HV.me+4)%4,e=hcard(c,'gvt'),r=((c*37)%19)-9,p=REL[rel];
+e.style.left=p.x+'%';e.style.top=p.y+'%';e.style.transform=T+'rotate('+r+'deg)';q('hkz').append(e);HK.on[c]=e;
+var f=HK.from&&HK.from.c===c?HK.from.p:seat(rel),t=spot(rel),d=(f[0]-t[0])+'px,'+(f[1]-t[1])+'px';HK.from=null;
+e.animate([{transform:T+'translate('+d+') rotate('+(r+(rel==1?-70:rel==3?70:25))+'deg) scale(1.15)',boxShadow:'0 26px 30px #000c'},
+{transform:T+'rotate('+(r*1.3)+'deg) scale(.96)',boxShadow:'0 2px 4px #000',offset:.82},
+{transform:T+'rotate('+r+'deg) scale(1)'}],{duration:560,easing:'cubic-bezier(.22,.7,.25,1)'})};
+
+window.hkPlay=function(e,c){
+if(!hkOK(HV,c)){toast0(_('hk_follow'),2200);hp(1);hkBack(e);return}
+HK.from={c:c,p:mid(e)};e.style.opacity=0;HK.sel=-1;HK.dirty=1;hkPut(c,HV.me);hkSend({a:'hplay',c:c})};
+
+function winner(v){var val=function(c){return(hS(c)==v.tr?100:hS(c)==v.ld?0:-100)+hR(c)};
+return v.tk.reduce(function(b,x){return val(x.c)>val(b.c)?x:b}).s}
+
+/* 2) trump sheet */
+function sheet(v){
+var s=q('gvs'),show=v.ph=='trump'&&v.hk==v.me,key=v.hand.join();
+if(!show){if(s){s.classList.add('out');setTimeout(function(){s.remove()},360)}return}
+if(s&&s.dataset.k==key)return;if(s)s.remove();
+s=E('div');s.id='gvs';s.dataset.k=key;s.dir=fa()?'rtl':'ltr';
+s.append(E('em','',fa()?'حاکم':'HAKEM'),E('h3','',fa()?'تو حاکمی':"You're the hakem"),E('p','',fa()?'با این پنج کارت، حکم را انتخاب کن.':'Call trump from these five cards.'));
+var row=E('div','gvc');v.hand.forEach(function(c,i){var k=hcard(c);k.style.animationDelay=(.18+i*.07)+'s';row.append(k)});
+var g=E('div','gvg'),go=E('button','go',fa()?'یکی را انتخاب کن':'Pick one'),pick=-1;go.disabled=true;
+['♠','♥','♣','♦'].forEach(function(ch,i){var b=E('button','',_('hsn')[i]);b.prepend(E('i',i%2?'rd':'',ch));
+b.onclick=function(){pick=i;hs();[].forEach.call(g.children,function(x){x.classList.toggle('on',x===b)});go.disabled=false;go.textContent=(fa()?'حکم: ':'Trump: ')+_('hsn')[i]};g.append(b)});
+go.onclick=function(){go.disabled=true;s.classList.add('out');setTimeout(function(){hkSend({a:'hsuit',s:pick})},330)};
+s.append(row,g,go);q('hk').append(s)}
+
+/* 3) message, then the four cards stack, flip and go to the winner */
+var draw=window.hkR,msg=0;
+window.hkR=function(){
+draw();var v=HV;if(!v)return;
+document.querySelectorAll('#hkz .gvt').forEach(function(e){if(Object.values(HK.on).indexOf(e)<0&&e.style.opacity!=='0')e.remove()});
+sheet(v);
+if(v.ph=='wait'&&v.tk.length==4){clearTimeout(msg);var w=winner(v);msg=setTimeout(function(){if(HV&&HV.ph=='wait'){q('hkm').textContent=fa()?v.nm[w]+' این دست را برد':v.nm[w]+' took this trick';q('hkm').dir=fa()?'rtl':'ltr';q('hkm').hidden=false}},560)}
+if(v.ph=='collect'&&v.col>=0){var z=q('hkz').getBoundingClientRect(),c=[z.left+z.width/2,z.top+z.height/2],end=seat((v.col-v.me+4)%4);
+Object.values(HK.on).forEach(function(e,i){e.style.opacity=0;if(e._col)return;e._col=1;
+var p=[z.left+e.offsetLeft,z.top+e.offsetTop],m=(c[0]-p[0])+'px,'+(c[1]-p[1])+'px',n=(end[0]-p[0])+'px,'+(end[1]-p[1])+'px';
+e.animate([{transform:e.style.transform||T,opacity:1},{transform:T+'translate('+m+') rotate('+(i*3-4)+'deg)',opacity:1,offset:.4},
+{transform:T+'translate('+m+') rotate(0deg)',opacity:1,offset:.6},{transform:T+'translate('+n+') scale(.35)',opacity:0}],{duration:640,easing:'ease-in-out',fill:'both'});
+setTimeout(function(){e.classList.add('gvb')},250)})}
+};
+})();
+</script>
+
 </body>
 </html>
