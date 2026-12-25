@@ -608,7 +608,7 @@ const sec=(t,items,key,pv)=>{o.append(E('h4','',t));const g=E('div','ig');Object
 const b=E('button','',lk?'🔒 '+_('locked').replace('{n}',it.lv):(on?_('equipped'):_('equip')));b.disabled=lk||on;b.onclick=()=>equip(key,id);c.append(p,E('b','',it.n[lg=='fa'?1:0]),b);g.append(c)});o.append(g)};
 if(!stab)sec(_('sk'),SK,'sk',skPrev);else{sec(_('pal'),PAL,'pal',palPrev);sec(_('bk'),BK,'bk',bkPrev)}}
 function insets(){try{const s=TG.safeAreaInset||{},c=TG.contentSafeAreaInset||{};let t=(s.top||0)+(c.top||0);if(!t&&TG.isFullscreen)t=100;document.documentElement.style.setProperty('--st',t+'px')}catch(e){}}
-function bvis(p){$('bth').style.left='calc('+p+' * (100% - 34px))';$('bfl').style.width='calc('+p+' * (100% - 34px) + 17px)'}
+function bvis(p){$('bth').style.left='calc('+p+' * (100% - 24px))';$('bfl').style.width='calc('+p+' * (100% - 24px) + 12px)'}
 function bav(){[...$('bav').children].forEach((x,i)=>{x.className='bavt'+(i<nb?' on':'')});$('bn').textContent=nb+' '+_('botw')}
 function bsv(){$('bs1').textContent=_('vs');$('bs2').textContent=_('hmb');$('bgo').textContent=_('startg');$('bcn').textContent=_('cancel');
 const a=$('bav');a.textContent='';for(let i=1;i<=4;i++)a.append(E('span','bavt','🤖'));bav();bvis((nb-1)/3);
