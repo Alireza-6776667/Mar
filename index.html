@@ -993,5 +993,81 @@ setTimeout(function(){e.classList.add('gvb')},250)})}
 })();
 </script>
 
+<script>
+/* gameVex hokm fx2: smooth fan, 3D keys, trick piles, end screen */
+(function(){
+var st=document.createElement('style');
+st.textContent=`
+#hkbar button,#hkb{border:0;border-radius:16px;background:#262629;box-shadow:0 5px 0 #0c0c0d,inset 0 1px 0 #ffffff1c;transition:transform .12s,box-shadow .12s}
+#hkbar button:active,#hkb:active{transform:translateY(5px);box-shadow:0 0 0 #0c0c0d,inset 0 1px 0 #ffffff1c}
+#hkd .pc{transition:filter .25s;will-change:transform}
+.gvp{position:absolute;width:24px;height:34px;margin:-17px -12px;border-radius:5px;border:2px solid #dfe6f5;background:repeating-linear-gradient(45deg,#1d2a44 0 4px,#2c3f66 4px 8px);z-index:12;animation:gvP .35s cubic-bezier(.2,1.4,.4,1) backwards}
+@keyframes gvP{from{opacity:0;transform:scale(1.6)}}
+#gve{position:absolute;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:12px;padding:20px 16px calc(20px + var(--sb));text-align:center;overflow:auto;animation:gvF .4s}
+@keyframes gvF{from{opacity:0}}
+#gve>*{animation:gvR .55s cubic-bezier(.2,1.25,.35,1) backwards}
+@keyframes gvR{from{opacity:0;transform:translateY(34px) scale(.92)}}
+#gve small{color:#8a8a8f}#gve h2{margin:0;font-size:38px;color:#8db8f0}#gve h2.w{color:#f5cf3d}
+.gvn{font:800 76px/1 sans-serif;direction:ltr}.gvn b{color:#8db8f0}.gvn i{font-style:normal;color:#666;margin:0 14px}
+.gvm,.gvs>div{background:#1b1b1d;border-radius:18px;padding:12px}.gvm{display:flex;align-items:center;gap:10px}.gvm b{flex:1;text-align:start}
+.gvm u{width:38px;height:38px;margin-inline-end:-18px;border-radius:50%;border:3px solid #1b1b1d;background:#8db8f0;color:#000;font:800 16px/38px sans-serif;text-decoration:none}
+.gvs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.gvs b{display:block;font-size:20px}
+#gve button{height:56px;flex:none;border:0;border-radius:18px;font-weight:800;font-size:17px;font-family:inherit;color:#fff;background:#262629;box-shadow:0 5px 0 #101012}
+#gve button.p{background:#8db8f0;color:#08121f;box-shadow:0 5px 0 #4a6c99}
+#gve button:active{transform:translateY(4px);box-shadow:none}
+.gvk{position:absolute;top:-12px;width:8px;height:14px;z-index:90;pointer-events:none}`;
+document.head.appendChild(st);
+var q=function(i){return document.getElementById(i)},tx=function(a,b){return lg=='fa'?a:b};
+
+/* 1) curved fan; cards glide to their new places */
+var hand0=window.hkHand,old={};
+window.hkHand=function(v){
+var d=q('hkd'),first=d.firstChild;hand0(v);if(first&&d.firstChild===first)return;
+var h=hkSorted(v),n=h.length,now={};
+[].forEach.call(d.children,function(e,i){var c=h[i],t=n>1?(i-(n-1)/2)/((n-1)/2):0;
+var x=(/translate\((-?[\d.]+)px/.exec(e._b)||[0,0])[1],up=HK.sel===c?34:(v.ph=='play'&&v.t==v.me&&hkOK(v,c))?14:0;
+e._b='translate('+x+'px,'+(t*t*24-up-13)+'px) rotate('+(t*11)+'deg)';e.style.transform=e._b;now[c]=e._b;
+if(old[c]&&old[c]!==e._b)e.animate([{transform:old[c]},{transform:e._b}],{duration:420,easing:'cubic-bezier(.2,.9,.25,1.08)'})});
+old=now};
+
+/* 2) stats, "trumped" toast, won-trick piles */
+var S,cut='';function reset(){S={t:Date.now(),rd:0,hk:{},kot:{}}}reset();
+var draw=window.hkR;
+window.hkR=function(){
+draw();var v=HV;if(!v)return;var me=v.me%2;
+if(v.rd<S.rd||(S.done&&v.ph!='over'))reset();S.rd=v.rd;
+if(v.hk==v.me)S.hk[v.rd]=1;
+if(v.tw[me]>=7&&v.tw[1-me]==0)S.kot[v.rd]=1;
+var last=v.tk[v.tk.length-1],key=v.rd+':'+(last&&last.c);
+if(last&&v.tk.length>1&&v.ld!=v.tr&&hS(last.c)==v.tr&&cut!==key){cut=key;toast0(tx(v.nm[last.s]+' برید! ✂️',v.nm[last.s]+' trumped it!'),1100)}
+[[0,74,82],[1,26,18]].forEach(function(p){var n=v.tw[p[0]?1-me:me],z=q('hkz'),cl='gvp'+p[0],have=z.querySelectorAll('.'+cl);
+for(var i=have.length;i<n;i++){var e=E('i','gvp '+cl);e.style.left='calc('+p[1]+'% + '+i*3+'px)';e.style.top='calc('+p[2]+'% - '+i*2+'px)';e.style.animationDelay='.3s';z.append(e)}
+for(var j=n;j<have.length;j++)have[j].remove()});
+if(v.ph!='over'&&q('gve'))q('gve').remove()};
+
+/* 3) end screen */
+window.hkOver=function(){
+var v=HV;if(q('gve'))return;var me=v.me%2,win=v.over==me,host=!NET||NET.role=='host';S.done=1;q('hko').hidden=true;
+var o=E('div');o.id='gve';o.dir=lg=='fa'?'rtl':'ltr';
+var sc=E('div','gvn'),a=E('b','','0'),b=E('span','','0');sc.append(a,E('i','','-'),b);
+var m=E('div','gvm'),team=[0,1,2,3].filter(function(s){return s%2==v.over});
+team.forEach(function(s){m.append(E('u','',(v.nm[s]||'?')[0]))});m.append(E('b','',' \u00a0 '+v.nm[team[0]]+' + '+v.nm[team[1]]),E('small','',tx('برنده‌ها','Winners')));
+var g=E('div','gvs'),min=Math.max(1,Math.round((Date.now()-S.t)/60000));
+[[Object.keys(S.kot).length,tx('کُت','Kots')],[Object.keys(S.hk).length,tx('دور حاکمی','Hakem rounds')],[min,tx('دقیقه','Minutes')]].forEach(function(x){var c=E('div');c.append(E('b','',x[0]),E('small','',x[1]));g.append(c)});
+o.append(E('small','',tx('پایان بازی','Game over')),E('h2',win?'w':'',win?tx('بردی! 🏆','You won! 🏆'):tx('باختی','You lost')),sc,m,g);
+var btn=function(cl,l,f){var k=E('button',cl,l);k.onclick=f;o.append(k)};
+if(host)btn('p',tx('بازی دوباره 🃏','Play again 🃏'),function(){o.remove();reset();NET?hkStartNet():hokmSolo()});
+btn('',tx('اشتراک نتیجه','Share the result'),function(){var u='https://t.me/share/url?url='+encodeURIComponent(location.origin+location.pathname)+'&text='+encodeURIComponent('gameVex Hokm: '+v.pt[me]+' - '+v.pt[1-me]);try{TG.openTelegramLink(u)}catch(e){window.open(u)}});
+btn('',tx('خانه','Home'),function(){o.remove();home()});
+[].forEach.call(o.children,function(c,i){c.style.animationDelay=(.1+i*.08)+'s'});
+q('hk').append(o);
+var t0=performance.now();(function up(t){var k=Math.max(0,Math.min(1,(t-t0-300)/700));a.textContent=Math.round(v.pt[me]*k);b.textContent=Math.round(v.pt[1-me]*k);if(k<1)requestAnimationFrame(up)})(t0);
+if(win)for(var i=0;i<50;i++){var f=E('i','gvk');f.style.left=Math.random()*100+'%';f.style.background=['#f5cf3d','#8db8f0','#e8584a','#6ccf70'][i%4];q('hk').append(f);
+f.animate([{transform:'translateY(0) rotate(0)'},{transform:'translate('+(Math.random()*120-60)+'px,100vh) rotate('+(Math.random()*900)+'deg)'}],{duration:1600+Math.random()*1400,delay:Math.random()*500,fill:'both'}).onfinish=function(e){this.effect.target.remove()}}
+hp(win?0:1)};
+})();
+</script>
+
+
 </body>
 </html>
