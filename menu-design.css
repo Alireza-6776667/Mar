@@ -240,3 +240,64 @@
 @media(prefers-reduced-motion:reduce){
   #bsel #bt *,#bsel #bav *{transition:none!important}
 }
+
+
+/* Telegram-inspired bot slider: minimal, crisp and lightweight */
+#bsel #bt{
+  height:6px!important;
+  margin:27px 4px 31px!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.19)!important;
+  box-shadow:none!important;
+  cursor:pointer;
+  touch-action:none;
+}
+#bsel #bfl{
+  height:6px!important;
+  border-radius:999px!important;
+  background:#229ED9!important;
+  box-shadow:none!important;
+  transition:width .12s ease-out!important;
+}
+#bsel #bth{
+  top:50%!important;
+  width:24px!important;
+  height:24px!important;
+  transform:translateY(-50%)!important;
+  border:2px solid #229ED9!important;
+  border-radius:50%!important;
+  background:#fff!important;
+  box-shadow:0 1px 3px rgba(0,0,0,.28)!important;
+  transition:left .12s ease-out!important;
+}
+#bsel #bt.drag #bth,
+#bsel #bt.drag #bfl{
+  transition:none!important;
+}
+#bsel #bt.drag #bth{
+  box-shadow:0 1px 3px rgba(0,0,0,.28)!important;
+}
+#bsel #bt .nt{
+  width:4px!important;
+  height:4px!important;
+  border:0!important;
+  background:rgba(255,255,255,.38)!important;
+  box-shadow:none!important;
+  transition:none!important;
+}
+#bsel #bav .bavt{
+  border:2px solid rgba(255,255,255,.12)!important;
+  background:#17191b!important;
+  box-shadow:none!important;
+  transition:opacity .14s ease,transform .14s ease,border-color .14s ease!important;
+}
+#bsel #bav .bavt.on{
+  border-color:#229ED9!important;
+  background:rgba(34,158,217,.12)!important;
+  box-shadow:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #bsel #bt *,#bsel #bav *{transition:none!important}
+}
