@@ -716,17 +716,9 @@ if(n<=10){PIP[n].forEach(([x,y])=>{const p=E('span','pip'+(y>50?' f':''),s);p.st
 else if(rk==12){const p=E('span','pip ace',s);p.style.left='63%';p.style.top='54%';e.append(p)}
 else{e.append(E('span','face',r));const p=E('span','pip sm',s);p.style.left='63%';p.style.top='80%';e.append(p)}
 return e}
-function hkPut(c,seat){if(HK.on[c])return;const v=HV,rel=(seat-v.me+4)%4,e=hcard(c,'tbl'),r=((c*37)%17)-8,p=REL[rel];
-e.style.left=p.x+'%';e.style.top=p.y+'%';e.style.opacity=0;e.style.transform='translate(-50%,-50%) translate('+FLY[rel][0]+'px,'+FLY[rel][1]+'px) scale(.7) rotate('+(r*3)+'deg)';
-$('hkz').append(e);HK.on[c]=e;setTimeout(()=>{e.style.opacity=1;e.style.transform='translate(-50%,-50%) rotate('+r+'deg)'},30)}
 const hkOK=(v,c)=>v.ld<0||!v.hand.some(x=>hS(x)==v.ld)||hS(c)==v.ld;
 function hkSend(a){hp(0);if(NET&&NET.role=='guest'){try{NET.conn.send(a)}catch(e){}}else hkAct(0,a)}
 function hkBack(e){e.style.transition='transform .3s cubic-bezier(.2,.9,.3,1.3)';e.style.transform=e._b;e.style.zIndex=''}
-function hkPlay(e,c,dx,dy){
-if(!hkOK(HV,c)){toast0(_('hk_follow'),2200);hp(1);hkBack(e);return}
-const z=$('hkz').getBoundingClientRect(),r=e.getBoundingClientRect(),tx=z.left+z.width*REL[0].x/100-(r.left+r.width/2),ty=z.top+z.height*REL[0].y/100-(r.top+r.height/2);
-e.style.transition='transform .22s ease-out,opacity .22s';e.style.transform='translate('+(dx+tx)+'px,'+(dy+ty)+'px) '+e._b+' scale(.85)';e.style.opacity=0;
-HK.sel=-1;HK.dirty=1;hkPut(c,HV.me);hkSend({a:'hplay',c})}
 function hkDrag(e,c){let sx,sy,dr=0,mv=0;
 e.addEventListener('pointerdown',ev=>{if(!HV||HV.ph!='play'||HV.t!=HV.me)return;dr=1;mv=0;sx=ev.clientX;sy=ev.clientY;e.style.transition='none';e.style.zIndex=99;try{e.setPointerCapture(ev.pointerId)}catch(x){}});
 e.addEventListener('pointermove',ev=>{if(!dr)return;const dx=ev.clientX-sx,dy=ev.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>8)mv=1;if(!mv)return;e.style.transform='translate('+dx+'px,'+dy+'px) '+e._b+' scale(1.08)'});
@@ -774,9 +766,6 @@ $('hkp').hidden=!(v.ph=='trump'&&v.hk==me);
 hkHand(v);
 if(v.ph=='over'){const win=v.over==ps;if(!HK.rec){HK.rec=1;addH({g:'hokm',w:win?1:0});endEv('hokm',{win});if(win)try{localStorage.hw=hkw()+1}catch(e){}}
 setTimeout(()=>{if(HV&&HV.ph=='over')hkOver()},900)}else{HK.rec=0;$('hko').hidden=true}}
-function hkOver(){const v=HV,ps=v.me%2,win=v.over==ps,host=!NET||NET.role=='host';
-lab($('hot'),0,win?_('hk_win'):_('hk_lose'),win?'🏆':0);$('hot').className=win?'win':'';$('hos').textContent=v.pt[ps]+' – '+v.pt[1-ps];
-$('hoa').hidden=!host;$('hko').hidden=false;win?lot($('hok'),['💯','hundred'],'💯'):lot($('hok'),'lose','😢')}
 ['♠','♥','♣','♦'].forEach((s,i)=>{const b=E('button','suitb'+(i%2?' red':''),s);b.onclick=()=>hkSend({a:'hsuit',s:i});$('hkp').append(b)});
 $('hkb').onclick=()=>home();
 $('hksort').onclick=()=>{HK.sort=HK.sort?0:1;hs();HK.dirty=1;if(HV)hkHand(HV)};
