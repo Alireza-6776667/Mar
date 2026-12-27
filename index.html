@@ -781,19 +781,21 @@ function pvH(){const w=E('div');w.style.cssText='position:relative;width:110px;h
 
 function hkHostRoom(){if(NET)return;if(typeof Peer=='undefined'){toast0(_('noh'),4000);return}
 const code=Math.random().toString(36).slice(2,7);NET={role:'host',code,peers:[],bots:0,seats:[],game:'hokm',msg:_('conn')};hkLobby();
-const pe=new Peer('gvhk-'+code);NET.peer=pe;pe.on('error',e=>{NET.msg=e.type;hkLobby()});pe.on('open',()=>{NET.msg=_('ready');hkLobby()});
+const pe=new Peer('gvhk-'+code);NET.peer=pe;pe.on('error',e=>{if(!NET||NET.peer!==pe)return;NET.msg=e.type;if(!HG)hkLobby()});pe.on('open',()=>{if(!NET||NET.peer!==pe)return;NET.msg=_('ready');hkLobby()});pe.on('disconnected',()=>{try{pe.reconnect()}catch(e){}});
 pe.on('connection',c=>{c.on('data',d=>{if(d.a=='join'){if(HG||NET.peers.length>=3){c.send({err:'started'});return}
 const seat=NET.peers.length+1;NET.peers.push({conn:c,name:String(d.name||'Player').slice(0,14),hs:seat});hkLobby();hkLobbyPush()}
 else if(d.a=='hplay'||d.a=='hsuit'){const p=NET.peers.find(x=>x.conn===c);if(p)hkAct(p.hs,d)}});
-c.on('close',()=>{NET.peers=NET.peers.filter(p=>p.conn!==c);if(!HG)hkLobby()})})}
+c.on('close',()=>{const p=NET&&NET.peers.find(x=>x.conn===c);if(!p)return;NET.peers=NET.peers.filter(x=>x!==p);
+if(HG){HG.ty[p.hs]='b';HG.nm[p.hs]+=' (bot)';hkBc();hkNext()}else{hkLobby();hkLobbyPush()}})})}
 function hkLobbyPush(){const nm=[myn(),...NET.peers.map(p=>p.name)];NET.peers.forEach(p=>{try{p.conn.send({hlob:{nm}})}catch(e){}})}
 function hkJoin(code){if(NET)return;if(typeof Peer=='undefined'){toast0(_('noh'),4000);return}
 NET={role:'guest',code,game:'hokm',msg:_('conn')};hkLobby();const pe=new Peer();NET.peer=pe;
-pe.on('error',e=>{NET.msg=e.type=='peer-unavailable'?_('noh'):e.type;hkLobby()});
-pe.on('open',()=>{const c=pe.connect('gvhk-'+code,{reliable:true});NET.conn=c;NET.msg=_('contohost');hkLobby();
-c.on('open',()=>{NET.msg=_('ok');hkLobby();c.send({a:'join',name:myn()})});
-c.on('data',d=>{if(d.hv){HV=d.hv;hkR()}else if(d.hlob){NET.lob=d.hlob;hkLobby()}else if(d.err){NET.msg=_('started');hkLobby()}});
-c.on('close',()=>{NET.msg=_('left');hkLobby()})})}
+pe.on('error',e=>{if(!NET||NET.peer!==pe||HV)return;NET.msg=e.type=='peer-unavailable'?_('noh'):e.type;hkLobby()});
+pe.on('open',()=>{if(!NET||NET.peer!==pe||NET.conn)return;const c=pe.connect('gvhk-'+code,{reliable:true});NET.conn=c;NET.msg=_('contohost');hkLobby();
+setTimeout(()=>{if(NET&&NET.conn===c&&!c.o2){NET.msg=_('noh');hkLobby()}},12000);
+c.on('open',()=>{if(!NET||NET.conn!==c)return;c.o2=1;NET.msg=_('ok');hkLobby();c.send({a:'join',name:myn()})});
+c.on('data',d=>{if(!NET||NET.conn!==c)return;if(d.hv){HV=d.hv;hkR()}else if(d.hlob){NET.lob=d.hlob;hkLobby()}else if(d.err){NET.msg=_('started');hkLobby()}});
+c.on('close',()=>{if(!NET||NET.conn!==c)return;if(HV){toast0(_('left'),4000);home()}else{NET.msg=_('left');hkLobby()}})})}
 function hkLobby(){const o=$('lby'),host=NET.role=='host';o.textContent='';o.hidden=false;$('hm').hidden=true;
 const bk=E('button','sec','‹');bk.style.width='48px';bk.onclick=()=>{try{NET.peer.destroy()}catch(e){}NET=null;home()};
 o.append(bk,E('h3','',_('hokm')),E('div','code',NET.code.toUpperCase()));
@@ -894,7 +896,7 @@ insets();try{['safeAreaChanged','contentSafeAreaChanged','fullscreenChanged','vi
 loadS();loadP();mark();init();applyAll();
 const AM=(()=>{try{const s=TG.initDataUnsafe.start_param||'';return /^a_[a-z0-9]{7}$/.test(s)?s.slice(2):''}catch(e){return ''}})()||(new URLSearchParams(location.search).get('arena')||'');
 if(/^[a-z0-9]{7}$/.test(AM))AMP=AM;
-probe().then(()=>boot());{const rm=new URLSearchParams(location.search).get('room')||(()=>{try{return TG.initDataUnsafe.start_param}catch(e){}})();if(rm&&/^[a-z0-9]{3,8}$/.test(rm)){sel='uno';selg('uno');joinRoom(rm)}}{const gm=new URLSearchParams(location.search).get('game');if(gm=='snake'){selg('snake');$('ps').onclick()}else if(gm=='uno')selg('uno')}sync({mode:0},(e,r)=>{if(!e)ab(r)});requestAnimationFrame(loop);
+probe().then(()=>boot());{const rm=new URLSearchParams(location.search).get('room')||(()=>{try{return TG.initDataUnsafe.start_param}catch(e){}})();if(rm&&/^[a-z0-9]{3,8}$/.test(rm)){sel='uno';selg('uno');joinRoom(rm)}}{const hr=new URLSearchParams(location.search).get('hokm')||(()=>{try{const m=/^h_([a-z0-9]{3,8})$/.exec(TG.initDataUnsafe.start_param||'');return m?m[1]:''}catch(e){return ''}})();if(hr&&/^[a-z0-9]{3,8}$/.test(hr)){selg('hokm');hkJoin(hr)}}{const gm=new URLSearchParams(location.search).get('game');if(gm=='snake'){selg('snake');$('ps').onclick()}else if(gm=='uno')selg('uno')}sync({mode:0},(e,r)=>{if(!e)ab(r)});requestAnimationFrame(loop);
 </script>
 <script>
 /* pause Lottie stickers during Hokm, resume on the end screen */
