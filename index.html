@@ -783,7 +783,7 @@ function hkHostRoom(){if(NET)return;if(typeof Peer=='undefined'){toast0(_('noh')
 const code=Math.random().toString(36).slice(2,7);NET={role:'host',code,peers:[],bots:0,seats:[],game:'hokm',msg:_('conn')};hkLobby();
 const pe=new Peer('gvhk-'+code);NET.peer=pe;pe.on('error',e=>{if(!NET||NET.peer!==pe)return;NET.msg=e.type;if(!HG)hkLobby()});pe.on('open',()=>{if(!NET||NET.peer!==pe)return;NET.msg=_('ready');hkLobby()});pe.on('disconnected',()=>{try{pe.reconnect()}catch(e){}});
 pe.on('connection',c=>{c.on('data',d=>{if(d.a=='join'){if(HG||NET.peers.length>=3){c.send({err:'started'});return}
-const seat=NET.peers.length+1;NET.peers.push({conn:c,name:String(d.name||'Player').slice(0,14),hs:seat});hkLobby();hkLobbyPush()}
+const seat=[2,1,3].find(x=>!NET.peers.some(p=>p.hs==x));NET.peers.push({conn:c,name:String(d.name||'Player').slice(0,14),hs:seat,ph:String(d.ph||'').slice(0,300)});hkLobby();hkLobbyPush()}
 else if(d.a=='hplay'||d.a=='hsuit'){const p=NET.peers.find(x=>x.conn===c);if(p)hkAct(p.hs,d)}});
 c.on('close',()=>{const p=NET&&NET.peers.find(x=>x.conn===c);if(!p)return;NET.peers=NET.peers.filter(x=>x!==p);
 if(HG){HG.ty[p.hs]='b';HG.nm[p.hs]+=' (bot)';hkBc();hkNext()}else{hkLobby();hkLobbyPush()}})})}
@@ -793,7 +793,7 @@ NET={role:'guest',code,game:'hokm',msg:_('conn')};hkLobby();const pe=new Peer();
 pe.on('error',e=>{if(!NET||NET.peer!==pe||HV)return;NET.msg=e.type=='peer-unavailable'?_('noh'):e.type;hkLobby()});
 pe.on('open',()=>{if(!NET||NET.peer!==pe||NET.conn)return;const c=pe.connect('gvhk-'+code,{reliable:true});NET.conn=c;NET.msg=_('contohost');hkLobby();
 setTimeout(()=>{if(NET&&NET.conn===c&&!c.o2){NET.msg=_('noh');hkLobby()}},12000);
-c.on('open',()=>{if(!NET||NET.conn!==c)return;c.o2=1;NET.msg=_('ok');hkLobby();c.send({a:'join',name:myn()})});
+c.on('open',()=>{if(!NET||NET.conn!==c)return;c.o2=1;NET.msg=_('ok');hkLobby();c.send({a:'join',name:myn(),ph:(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.photo_url)||''})});
 c.on('data',d=>{if(!NET||NET.conn!==c)return;if(d.hv){HV=d.hv;hkR()}else if(d.hlob){NET.lob=d.hlob;hkLobby()}else if(d.err){NET.msg=_('started');hkLobby()}});
 c.on('close',()=>{if(!NET||NET.conn!==c)return;if(HV){toast0(_('left'),4000);home()}else{NET.msg=_('left');hkLobby()}})})}
 function hkLobby(){const o=$('lby'),host=NET.role=='host';o.textContent='';o.hidden=false;$('hm').hidden=true;
@@ -1124,6 +1124,84 @@ h.append(av.cloneNode(true),i);
 c.append(h,g,el('small','',T('عضو از ','Since ')+new Date(t.since*1000).toLocaleDateString(lg=='fa'?'fa-IR':'en-US',{year:'numeric',month:'short'})),el('br'),el('br'));
 if(t.un){var b=el('button','',T('پروفایل تلگرام','Telegram profile'));b.onclick=function(){var u='https://t.me/'+t.un;try{TG.openTelegramLink(u)}catch(e){window.open(u)}};c.append(b)}
 o.append(c);document.body.append(o)};
+})();
+</script>
+<script>
+/* gameVex: Hokm table lobby */
+(function(){
+var st=document.createElement('style');
+st.textContent=`
+#lby.gvl{--hb:#72c4ff;padding:calc(14px + var(--st)) 18px calc(18px + var(--sb));gap:0;background:linear-gradient(32deg,transparent 49.6%,#ffffff0d 50%,transparent 50.4%) 0 0/74px 46px,linear-gradient(-32deg,transparent 49.6%,#ffffff0d 50%,transparent 50.4%) 0 0/74px 46px,radial-gradient(520px 420px at 50% 34%,#72c4ff1c,transparent 70%),#050506}
+.gvl>*{flex:none}
+.gl-bk{align-self:center;text-align:start;margin-bottom:14px}
+.gl-bk button{height:42px;padding:0 18px;border:0;border-radius:21px;background:#1e1e21;color:#fff;font:700 15px inherit;font-family:inherit;box-shadow:0 4px 0 #0c0c0d,inset 0 1px 0 #ffffff1c}
+.gl-h{display:flex;justify-content:space-between;align-items:center;gap:10px}#lby .gl-h h3{font-size:30px;text-align:start}
+.gl-h span{background:#1b1b1d;color:#9a9aa0;border-radius:14px;padding:8px 12px;font-size:13px}
+.gl-t{position:relative;height:330px;margin:12px 0;direction:ltr}
+.gl-t::before{content:"";position:absolute;left:13%;right:13%;top:52px;bottom:64px;border:7px solid #ffffff12;border-radius:56px}
+.gl-s{position:absolute;transform:translateX(-50%);width:104px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#fff;font-family:inherit;padding:0}
+.gl-s i{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:28px;color:#8e8e93;background:#050506 center/cover;border:2.5px dashed #6e6e76;margin-bottom:5px;transition:transform .2s,box-shadow .2s}
+.gl-s b{font-size:14px;max-width:104px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.gl-s small{font-size:12px;color:#8e8e93}
+.gl-s.us i{border-color:var(--hb);color:var(--hb)}.gl-s.us small{color:var(--hb)}
+.gl-s.on i{border:3px solid #050506;box-shadow:0 0 0 5px #222226;color:#06121d;font-weight:800;animation:glP .4s cubic-bezier(.2,1.4,.4,1)}
+.gl-s.sel i{transform:scale(1.1);box-shadow:0 0 0 4px var(--hb),0 0 22px var(--hb)}
+@keyframes glP{from{transform:scale(.5)}}
+.gl-l{display:flex;align-items:center;gap:10px;background:#161618;border-radius:22px;padding:10px 10px 10px 16px;direction:ltr}
+.gl-l span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px;color:#ddd;user-select:text;-webkit-user-select:text}
+.gl-l button{height:42px;padding:0 18px;border:2px solid #38383c;border-radius:14px;background:#232326;color:#fff;font-family:inherit;font-weight:700;box-shadow:0 4px 0 #0c0c0d}
+#lby .gl-n{color:#8e8e93;font-size:13px;line-height:1.7;margin:12px 4px;text-align:start}
+.gl-g{margin-top:auto!important;padding-top:6px}
+.gl-g button{width:100%;height:62px;border-radius:22px;font-family:inherit;font-weight:800;font-size:19px;margin-top:12px;border:2px solid #00000055}
+.gl-g .go{background:var(--hb);color:#07121c;box-shadow:inset 0 0 0 3px var(--hb),inset 0 0 0 5px #ffffff66,0 7px 0 #3f79a8}
+.gl-g .in{background:#1e1e21;color:#ddd;border-color:#38383c;box-shadow:0 6px 0 #111113}
+.gl-g .wt{text-align:center;color:var(--hb);padding:18px;background:#161618;border-radius:22px}
+.gl-bk button:active,.gl-l button:active,.gl-g button:active{transform:translateY(4px);box-shadow:none}`;
+document.head.appendChild(st);
+var sel=null;
+function T(f,e){return lg=='fa'?f:e}
+function photo(){try{return TG.initDataUnsafe.user.photo_url||''}catch(e){return ''}}
+var link=function(){return 'https://t.me/'+BOT+'?start=h_'+NET.code};
+function table(){
+if(NET.role!='host')return NET.lob&&NET.lob.seats?{seats:NET.lob.seats,me:NET.lob.me}:{seats:[null,null,null,null],me:-1};
+var s=[{n:myn(),ph:photo(),host:1},null,null,null];NET.peers.forEach(function(p){s[p.hs]={n:p.name,ph:p.ph}});return{seats:s,me:0}}
+window.hkLobbyPush=function(){var t=table();NET.peers.forEach(function(p){try{p.conn.send({hlob:{seats:t.seats,me:p.hs}})}catch(e){}})};
+function share(){var x='https://t.me/share/url?url='+encodeURIComponent(link())+'&text='+encodeURIComponent(T('بیا با هم حکم بازی کنیم!','Play Hokm with me!'));try{TG.openTelegramLink(x)}catch(e){window.open(x)}}
+function copy(){var done=function(){toast0(_('copied'),1800)},no=function(){toast0(T('کپی نشد؛ لینک را نگه دار و کپی کن','Could not copy: hold the link to copy it'),3000)};
+try{navigator.clipboard.writeText(link()).then(done,no)}catch(e){no()}}
+/* host: tap a friend, then another seat to move or swap. With one friend, one tap on an empty seat moves them. */
+function tap(i){
+var at=function(s){return NET.peers.find(function(p){return p.hs==s})},here=at(i),from=sel!=null?at(sel):null;
+if(!from&&!here&&NET.peers.length==1)from=NET.peers[0];
+if(from&&from!==here){if(here)here.hs=from.hs;from.hs=i;sel=null;hs();window.hkLobbyPush()}
+else if(here){sel=sel===i?null:i;hs()}
+else if(!NET.peers.length){share();return}
+else toast0(T('اول روی یک دوست بزن، بعد روی صندلی','Tap a friend first, then a seat'),2200);
+window.hkLobby()}
+window.hkLobby=function(){
+if(!NET)return;var o=$('lby'),host=NET.role=='host',t=table(),me=t.me<0?0:t.me,code=NET.code.toUpperCase();
+o.textContent='';o.className='gvl';o.dir=lg=='fa'?'rtl':'ltr';o.hidden=false;$('hm').hidden=true;
+var bw=E('div','gl-bk'),bk=E('button','',T('› برگشت','‹ Back'));bk.onclick=function(){sel=null;home()};bw.append(bk);
+var h=E('div','gl-h');h.append(E('h3','',T('میز تو','Your table')),E('span','',T('۴ نفره • تا ۷ دور','4 players • to 7 rounds')));
+var tb=E('div','gl-t'),POS=[[50,206],[13,98],[50,0],[87,98]];
+for(var i=0;i<4;i++)(function(i){var r=(i-me+4)%4,p=t.seats[i],us=i%2==me%2,mine=i==t.me;
+var b=E('button','gl-s'+(us?' us':'')+(p?' on':'')+(host&&sel===i?' sel':''));b.style.left=POS[r][0]+'%';b.style.top=POS[r][1]+'px';
+var a=E('i','',p?(p.n||'?')[0].toUpperCase():'+');
+if(p){a.style.backgroundColor=['#e8584a','#6ccf70','#f2d04b','#5aa9e6','#b784e0'][i];if(/^https:\/\//.test(p.ph||'')){a.style.backgroundImage='url("'+encodeURI(p.ph)+'")';a.textContent=''}}
+var nm=p?(mine?T('تو','You'):p.n+(p.host?' 👑':'')):r==2?T('جای هم‌تیمی','Partner’s seat'):us?T('جای تیم تو','Your team’s seat'):T('جای حریف','Rival’s seat');
+b.append(a,E('b','',nm),E('small','',us?T('تیم تو','Your team'):T('حریف','Rival')));
+if(host&&i)b.onclick=function(){tap(i)};tb.append(b)})(i);
+o.append(bw,h,tb);
+if(host){var l=E('div','gl-l'),c=E('button','',T('کپی','Copy'));c.onclick=copy;l.append(E('span','',link().replace('https://','')),c);o.append(l)}
+o.append(E('p','gl-n',host?T('هم‌تیمی روبه‌روی تو می‌نشیند. برای جابه‌جایی، روی دوستت و بعد روی صندلی بزن. صندلی‌های خالی را بات پر می‌کند.','Your partner sits across from you. To move a friend, tap them, then a seat. Bots fill empty seats.')+' '+T('کد اتاق: ','Room code: ')+code:T('کد اتاق: ','Room code: ')+code));
+if(NET.msg&&NET.msg!=_('ready')&&NET.msg!=_('ok'))o.append(E('p','gl-n',NET.msg));
+var g=E('div','gl-g');
+if(host){var go=E('button','go',T('شروع بازی','Start the game'));go.onclick=function(){if(!NET.peers.length){toast0(_('waitone'),3000);return}sel=null;hkStartNet()};
+var inv=E('button','in',T('ارسال دعوت ➤','Send invite ➤'));inv.onclick=share;g.append(go,inv)}
+else if(t.me>=0&&NET.msg==_('ok'))g.append(E('div','wt',_('waitho')));
+o.append(g)};
+window.hkStartNet=function(){var ty=['h','b','b','b'],nm=[myn(),_('bot')+' 1',_('partner'),_('bot')+' 2'];
+NET.peers.filter(function(p){return p.conn.open}).forEach(function(p){ty[p.hs]='h';nm[p.hs]=p.name});hkStart(ty,nm)};
+var lr=window.lrv;window.lrv=function(){$('lby').className='';$('lby').dir='';lr()};
 })();
 </script>
 </body>
