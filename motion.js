@@ -70,3 +70,33 @@ window.selg=function(k){pickGame(k);tint(k)};tint(sel);
 function menu(){var c=q('cs').children;for(var i=0;i<c.length;i++)anim(c[i],[{translate:'60px 0',opacity:0},{translate:'0 0'}],{duration:500,delay:i*80,easing:S,fill:'backwards'})}
 menu();
 })();
+/* bot slider: Telegram-style pill, springy bubble, sparkles */
+(function(){
+var q=function(i){return document.getElementById(i)},t=q('bt'),h=q('bth'),av=q('bav');if(!t||!h||!av)return;
+var s=document.createElement('style'),P='#bsel #bt#bt';
+s.textContent=P+'{height:34px!important;margin:58px 4px 30px!important;background:#ffffff14!important;touch-action:none}'+
+P+' #bfl{height:34px!important;position:relative;transition:width .25s cubic-bezier(.22,1,.36,1)!important;background:#229ED9!important}'+
+P+' #bfl::after{content:"";position:absolute;right:-17px;top:0;width:34px;height:34px;border-radius:50%;background:#229ED9}'+
+P+' #bfl::before{content:"";position:absolute;inset:0;z-index:1;border-radius:99px;background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#fffa .7px,transparent 1.3px);background-size:29px 17px,19px 23px;animation:gvSp 2.4s linear infinite;opacity:.7}'+
+'@keyframes gvSp{to{background-position:58px 0,-38px 23px}}'+
+P+' #bth{z-index:3;width:34px!important;height:34px!important;border:3px solid #229ED9!important;background:#fff!important;border-radius:50%!important;box-shadow:none!important;transition:left .25s cubic-bezier(.22,1,.36,1),scale .2s!important}'+
+P+'.drag #bth{scale:1.12}'+P+'.drag #bfl,'+P+'.drag #bth{transition:scale .2s!important}'+
+P+' .nt{display:none}'+
+'#gvb{position:absolute;bottom:46px;margin-left:-40px;width:80px;height:38px;border-radius:19px;background:#229ED9;color:#fff;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center;gap:6px;transform-origin:50% 130%;pointer-events:none;direction:ltr}'+
+'#gvb::after{content:"";position:absolute;bottom:-5px;left:34px;width:12px;height:12px;background:inherit;rotate:45deg;border-radius:2px}'+
+'#gvb span{overflow:hidden;line-height:24px;height:24px}#gvb b{display:block}';
+document.head.appendChild(s);
+var b=document.createElement('div');b.id='gvb';b.innerHTML='🤖<span><b></b></span>';
+var num=b.querySelector('b'),n=0,x=null,v=0,raf=0,idle=0;
+function count(){var k=av.querySelectorAll('.on').length;if(!k||k===n)return;var up=k>n,first=!n;n=k;num.textContent=k;if(first)return;
+num.animate([{transform:'translateY('+(up?100:-100)+'%)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,1.4,.4,1)'});
+var a=av.children[k-1];if(a&&a.animate)a.animate([{scale:.6},{scale:1.18},{scale:1}],{duration:380,easing:'ease-out'});
+try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}}
+function frame(){var r=h.getBoundingClientRect(),o=t.getBoundingClientRect();if(!r.width){raf=0;x=null;return}
+var goal=r.left+r.width/2-o.left;if(x===null)x=goal;v=(v+(goal-x)*.18)*.72;x+=v;
+b.style.left=Math.max(30,Math.min(o.width-30,x))+'px';b.style.transform='rotate('+Math.max(-28,Math.min(28,v*2.2))+'deg)';
+idle=Math.abs(v)<.05&&Math.abs(goal-x)<.3?idle+1:0;raf=idle<30?requestAnimationFrame(frame):0}
+function wake(){if(!b.isConnected)t.appendChild(b);count();idle=0;if(!raf)raf=requestAnimationFrame(frame)}
+var m=new MutationObserver(wake);m.observe(h,{attributes:true,attributeFilter:['style']});m.observe(av,{childList:true,subtree:true,attributes:true});m.observe(q('bsel'),{attributes:true,attributeFilter:['hidden']});
+t.addEventListener('pointerdown',wake);t.addEventListener('touchstart',wake,{passive:true});
+})();
