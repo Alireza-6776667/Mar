@@ -407,7 +407,7 @@ const wx=v=>v>CO/2?v-CO:v<-CO/2?v+CO:v,wy=v=>v>RO/2?v-RO:v<-RO/2?v+RO:v;
 /* ---------- retro pixel snake: every cell is 4x4 little squares ---------- */
 const SNT=[['#000000','#6fd36f'],['#7ea384','#16241a'],['#d3f0da','#465045'],['#77d477','#153015'],['#dfae5e','#3a2a0c'],['#17171a','#f0ebe0']];
 let snc=5,paused=0;
-const SP=Z/4,PS=SP*.72,PP=(SP-PS)/2,px=(x,y)=>g.fillRect(x*SP+PP+.6,y*SP+PP+.6,PS-1.2,PS-1.2);
+const SP=Z/4,px=(x,y)=>g.fillRect(x*SP+.6,y*SP+.6,SP-1.2,SP-1.2);
 function drawSnake(){const SKN=SK[PR.eq.sk]||SK.classic,fg=SNT[snc][1],rb=SKN.c=='rainbow';
 const dir=(a,b)=>[Math.sign(wx(b.x-a.x)),Math.sign(wy(b.y-a.y))];
 sn.forEach((s,i)=>{g.fillStyle=rb?'hsl('+(i*22%360)+',80%,58%)':SKN.c?SKN.c[0]:fg;
@@ -423,7 +423,7 @@ const set={};const add=(x,y)=>set[x+','+y]=[x,y];add(1,1);add(2,1);add(1,2);add(
 delete set[(F[0]+B[0]>0?1:2)+','+(F[1]+B[1]>0?1:2)];
 Object.values(set).forEach(([x,y])=>px(M/SP+s.x*4+x,M/SP+s.y*4+y))})}
 function food(){g.fillStyle=SNT[snc][1];const x=M+fd.x*Z+SP*.5,y=M+fd.y*Z+SP*.5;
-[[1,0],[0,1],[2,1],[1,2]].forEach(([a,b])=>g.fillRect(x+a*SP+PP+.6,y+b*SP+PP+.6,PS-1.2,PS-1.2))}
+[[1,0],[0,1],[2,1],[1,2]].forEach(([a,b])=>g.fillRect(x+a*SP+.6,y+b*SP+.6,SP-1.2,SP-1.2))}
 function render(){const[bg,fg]=SNT[snc];g.setTransform(1.5,0,0,1.5,-21,0);g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=fg;
 /* frame: spaced dots = no walls, packed dots = walls */
 const step=md?SP:SP*2,x0=M-SP*2,y0=M-SP*2,x1=M+CO*Z+SP,y1=M+RO*Z+SP,q2=(x,y)=>g.fillRect(x+.8,y+.8,SP-1.6,SP-1.6);
