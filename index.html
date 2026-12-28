@@ -842,7 +842,7 @@ function copyInv(){const u=invLink();try{navigator.clipboard.writeText(u).then((
 function shareInv(){const u=invLink(),x='https://t.me/share/url?url='+encodeURIComponent(u)+'&text='+encodeURIComponent(_('invtxt')+' '+NET.code.toUpperCase());
 try{TG.openTelegramLink(x)}catch(e){try{navigator.share({title:'UNO',text:_('invtxt'),url:u})}catch(e2){prompt('',u)}}}
 function lrv(){const o=$('lby'),h=NET.role=='host';o.textContent='';o.hidden=false;$('hm').hidden=true;
-const bk=E('button','sec','‹');bk.style.width='48px';bk.onclick=home;o.append(bk,E('h3','',_('friends')),E('div','code',NET.code.toUpperCase()));
+const bk=E('button','sec','‹');bk.style.width='48px';bk.onclick=home;o.append(bk,E('h3','',_('friends')));
 ((h?[myn(),...NET.peers.map(p=>p.name)]:(NET.lob?NET.lob.nm:[])).forEach((n,i)=>o.append(E('div','r',(i?'':'👑 ')+n))));
 if(NET.msg)o.append(E('small','',NET.msg));
 if(h){const s=E('button','big2',_('share'));s.onclick=shareInv;const cp=E('button','sec2',_('copy'));cp.onclick=copyInv;o.append(s,cp,E('small','',_('botsl')),E('div','tb'));
@@ -899,7 +899,7 @@ $('hwb').onclick=()=>{hwv();$('hw').hidden=false};$('hx').onclick=()=>{$('hw').h
 $('ua').onclick=()=>{$('uo').hidden=true;NET?hostStart():uno()};$('uh').onclick=()=>home();
 $('ga').onclick=()=>{if(inAr)playArena();else{lz(1);init()}};$('gh').onclick=()=>{if(inAr){$('go').hidden=true;inG=0;$('hm').hidden=false;openArena(AR.id)}else home()};$('gsh').onclick=()=>shareScore();
 $('sb').onclick=$('lv').onclick=()=>{shv();$('shp').hidden=false};$('shx').onclick=()=>{$('shp').hidden=true};
-$('hl').onclick=()=>sel=='uno'||sel=='hokm'?openFr():$('tp').onclick();
+$('hl').onclick=()=>sel=='hokm'?hkHostRoom():sel=='uno'?hostRoom():$('tp').onclick();
 $('jb').onclick=()=>{const v=$('jc').value.trim().toLowerCase();if(/^[a-z0-9]{3,8}$/.test(v)){$('frs').hidden=true;if(sel=='hokm')hkJoin(v);else joinRoom(v)}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NET&&NET.peer&&NET.peer.disconnected){try{NET.peer.reconnect()}catch(e){}}});
 $('n1').onclick=()=>{$('g1').hidden=false;$('ac').hidden=true;$('n1').className='on';$('n2').className=''};
@@ -1191,7 +1191,7 @@ else if(!NET.peers.length){share();return}
 else toast0(T('اول روی یک دوست بزن، بعد روی صندلی','Tap a friend first, then a seat'),2200);
 window.hkLobby()}
 window.hkLobby=function(){
-if(!NET)return;var o=$('lby'),host=NET.role=='host',t=table(),me=t.me<0?0:t.me,code=NET.code.toUpperCase();
+if(!NET)return;var o=$('lby'),host=NET.role=='host',t=table(),me=t.me<0?0:t.me;
 o.textContent='';o.className='gvl';o.dir=lg=='fa'?'rtl':'ltr';o.hidden=false;$('hm').hidden=true;
 var bw=E('div','gl-bk'),bk=E('button','',T('› برگشت','‹ Back'));bk.onclick=function(){sel=null;home()};bw.append(bk);
 var h=E('div','gl-h');h.append(E('h3','',T('میز تو','Your table')),E('span','',T('۴ نفره • تا ۷ دور','4 players • to 7 rounds')));
@@ -1205,7 +1205,7 @@ b.append(a,E('b','',nm),E('small','',us?T('تیم تو','Your team'):T('حریف
 if(host&&i)b.onclick=function(){tap(i)};tb.append(b)})(i);
 o.append(bw,h,tb);
 if(host){var l=E('div','gl-l'),c=E('button','',T('کپی','Copy'));c.onclick=copy;l.append(E('span','',link().replace('https://','')),c);o.append(l)}
-o.append(E('p','gl-n',host?T('هم‌تیمی روبه‌روی تو می‌نشیند. برای جابه‌جایی، روی دوستت و بعد روی صندلی بزن. صندلی‌های خالی را بات پر می‌کند.','Your partner sits across from you. To move a friend, tap them, then a seat. Bots fill empty seats.')+' '+T('کد اتاق: ','Room code: ')+code:T('کد اتاق: ','Room code: ')+code));
+o.append(E('p','gl-n',host?T('هم‌تیمی روبه‌روی تو می‌نشیند. برای جابه‌جایی، روی دوستت و بعد روی صندلی بزن. صندلی‌های خالی را بات پر می‌کند.','Your partner sits across from you. To move a friend, tap them, then a seat. Bots fill empty seats.'):''));
 if(NET.msg&&NET.msg!=_('ready')&&NET.msg!=_('ok'))o.append(E('p','gl-n',NET.msg));
 var g=E('div','gl-g');
 if(host){var go=E('button','go',T('شروع بازی','Start the game'));go.onclick=function(){if(!NET.peers.length){toast0(_('waitone'),3000);return}sel=null;hkStartNet()};
