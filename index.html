@@ -1409,5 +1409,44 @@ if(V.call&&V.call!=call)toast0(V.call[0]=='!'?V.call.slice(1)+T(' یادش رف�
 if(V&&!$('un').hidden)rv();
 })();
 </script>
+<script>
+/* gameVex: UNO end window + slower, readable bot turns */
+(function(){
+var T=function(f,e){return lg=='fa'?f:e},seq=0,shown=0,inPlay=0;
+var CN={R:['قرمز','red'],Y:['زرد','yellow'],G:['سبز','green'],B:['آبی','blue']};
+var st=document.createElement('style');
+st.textContent='#gu-m{position:absolute;left:50%;top:69%;transform:translate(-50%,-50%);width:max-content;max-width:78%;padding:8px 16px;border-radius:14px;background:#19191c;border:2px solid #ff8f6b;color:#fff;font-size:14px;font-weight:700;text-align:center;line-height:1.5;z-index:30;pointer-events:none}#gu-m.new{animation:guM .35s cubic-bezier(.2,1.4,.4,1)}@keyframes guM{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}}';
+document.head.appendChild(st);
+var draw0=window.udraw,play0=window.uplay;
+window.udraw=function(n,p){draw0(n,p);if(n==1&&!inPlay&&U)U.ev={p:p,d:1,n:++seq}};
+window.uplay=function(p,i,col){var c=U.h[p][i];U.ev={p:p,c:c.c,v:c.v,col:col,to:nx(p),two:U.n==2,n:++seq};inPlay=1;try{play0(p,i,col)}finally{inPlay=0}};
+window.ur=function(){V=mkv(0);V.ev=U.ev;rv();if(NET&&NET.role=='host')NET.seats.forEach(function(s,i){if(s&&s.conn.open){var v=mkv(i);v.ev=U.ev;s.conn.send({v:v})}})};
+window.unext=function(){if(U.w<0&&U.ty[U.t]=='b'){var g=U,p=U.t;setTimeout(function(){if(U===g)ubot(p)},2200)}};
+function name(i){return i==V.me?T('تو','You'):V.nm[i]}
+function text(e){
+var who=name(e.p),me=e.p==V.me;
+if(e.d)return T(who+' یک کارت کشید',who+' drew a card');
+var card={S:T('پرش ⊘','Skip ⊘'),R:T('برعکس ⇄','Reverse ⇄'),D:'+2',W:T('رنگ‌عوض‌کن ★','Wild ★'),F:'+4'}[e.v];
+if(!card)card=e.v+' '+CN[e.c][lg=='fa'?0:1];
+var s=T(who+(me?' انداختی: ':' انداخت: ')+card,who+' played '+card);
+if(e.c=='W'&&CN[e.col])s+=T(' ← رنگ: '+CN[e.col][0],', color: '+CN[e.col][1]);
+var to=name(e.to);
+if(e.v=='D'||e.v=='F')s+='\n'+T(to+' '+(e.v=='D'?'۲':'۴')+' کارت کشید و نوبتش سوخت',to+' drew '+(e.v=='D'?2:4)+' and lost the turn');
+else if(e.v=='S'||(e.v=='R'&&e.two))s+='\n'+T('نوبت '+to+' سوخت',to+' lost the turn');
+else if(e.v=='R')s+='\n'+T('جهت بازی برعکس شد','Direction reversed');
+return s}
+var rv0=window.rv;
+window.rv=function(){
+if(!V)return;rv0();
+var z=document.getElementById('gu-z'),e=V.ev;
+if(e){var m=E('div',e.n!=shown?'new':'',text(e));m.id='gu-m';m.style.whiteSpace='pre-line';m.dir=lg=='fa'?'rtl':'ltr';z.append(m);
+if(e.d&&e.n!=shown){var deck=document.getElementById('gu-d'),to=z.querySelector('.hseat[data-s="'+e.p+'"]');
+if(deck&&to&&deck.animate){var a=deck.getBoundingClientRect(),b=to.getBoundingClientRect(),f=E('div','gu bk','UNO');
+f.style.cssText='position:fixed;z-index:60;left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px';$('un').append(f);
+f.animate([{transform:'none'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale(.5)',opacity:.3}],{duration:700,easing:'ease-in-out',fill:'both'});setTimeout(function(){f.remove()},720)}}
+shown=e.n}
+if(V.w>=0){var v=V;setTimeout(function(){if(V&&V.w>=0&&!$('un').hidden&&V.nm===v.nm)showUO()},1100)}else $('uo').hidden=true};
+})();
+</script>
 </body>
 </html>
