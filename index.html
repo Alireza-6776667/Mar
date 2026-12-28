@@ -407,7 +407,7 @@ const wx=v=>v>CO/2?v-CO:v<-CO/2?v+CO:v,wy=v=>v>RO/2?v-RO:v<-RO/2?v+RO:v;
 /* ---------- retro pixel snake: every cell is 4x4 little squares ---------- */
 const SNT=[['#000000','#6fd36f'],['#7ea384','#16241a'],['#d3f0da','#465045'],['#77d477','#153015'],['#dfae5e','#3a2a0c'],['#17171a','#f0ebe0']];
 let snc=5,paused=0;
-const SP=Z/4,PS=SP*.72,PP=(SP-PS)/2,px=(x,y)=>g.fillRect(x*SP+PP+.6,y*SP+PP+.6,PS-1.2,PS-1.2);
+const SP=Z/4,PS=SP*.72,PP=(SP-PS)/2,SNAKE_PS=SP*.52,SNAKE_PP=(SP-SNAKE_PS)/2,px=(x,y)=>g.fillRect(x*SP+SNAKE_PP+.6,y*SP+SNAKE_PP+.6,SNAKE_PS-1.2,SNAKE_PS-1.2);
 function drawSnake(){const SKN=SK[PR.eq.sk]||SK.classic,fg=SNT[snc][1],rb=SKN.c=='rainbow';
 const dir=(a,b)=>[Math.sign(wx(b.x-a.x)),Math.sign(wy(b.y-a.y))];
 sn.forEach((s,i)=>{g.fillStyle=rb?'hsl('+(i*22%360)+',80%,58%)':SKN.c?SKN.c[0]:fg;
