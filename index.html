@@ -300,7 +300,7 @@ html{background:#000}
 <body>
 <div id="w">
 <canvas id="sc" width="120" height="25"></canvas>
-<canvas id="c" width="800" height="1040"></canvas>
+<canvas id="c" width="1200" height="1560"></canvas>
 <div id="md"></div>
 <div id="ft"><button id="hb">⌂</button><button id="pl">▶</button><div><b id="f1">Snake Game</b><small id="f2">Solo</small></div><button id="tp">🏆</button><span><i id="bl">BEST</i><b id="bs">0</b></span></div>
 </div>
@@ -378,20 +378,20 @@ $('tp').onclick=()=>{lm=md;$('lb').hidden=false;ltabs();lload()};
 $('lx').onclick=()=>{$('lb').hidden=true};
 function mark(){[...$('md').children].forEach((b,i)=>b.className=i==md?'on':'')}
 $('pl').onclick=()=>init();
-function init(){$('go').hidden=true;sn=[{x:9,y:12},{x:8,y:12},{x:7,y:12}];lt={x:6,y:12};d=nd={x:1,y:0};q=[];pt=0;gw=0;ov=0;run=0;place();sco()}
+function init(){$('go').hidden=true;sn=[{x:9,y:12},{x:8,y:12},{x:7,y:12}];lt={x:6,y:12};d=nd={x:1,y:0};q=[];pt=0;ov=0;run=0;prog=0;place();sco()}
 function place(){do fd={x:Math.random()*CO|0,y:Math.random()*RO|0};while(sn.some(s=>s.x==fd.x&&s.y==fd.y))}
 const sp=()=>md>1?Math.max(60,100-pt*.25):100;
 function go(a,b){if(!inG||ov)return;
 const l=q.length?q[q.length-1]:d;if((a==l.x&&b==l.y)||(a==-l.x&&b==-l.y))return;
-if(q.length<2){q.push({x:a,y:b});hs()}const n=performance.now();if(!run){run=1;ls=n-sp()}else if(q.length==1&&n-ls>=sp()*.45)step(n)}
+if(q.length<2){q.push({x:a,y:b});hs()}if(!run){run=1;prog=1}}
 function die(){const pb=best;ov=1;ovt=Date.now();run=0;hp(1);addH({g:'snake',m:md,s:pt});endEv('snake',{win:0,rec:pt>pb&&pt>0});
 if(pt>best){best=pt;$('bs').textContent=best;try{localStorage.sb=best}catch(e){}}
 sync({mode:md,score:pt},(e,r)=>{if(!e)ab(r)});setTimeout(()=>showGO(pb),400);if(inAr)arenaScore(pt)}
 function step(n){if(q.length)nd=q.shift();d=nd;let x=sn[0].x+d.x,y=sn[0].y+d.y;
 if(md){if(x<0||y<0||x>=CO||y>=RO)return die()}else{x=(x+CO)%CO;y=(y+RO)%RO}
-const a=x==fd.x&&y==fd.y,gr=a&&gw+.6>=1;
+const a=x==fd.x&&y==fd.y,gr=a;
 if((gr?sn:sn.slice(0,-1)).some(s=>s.x==x&&s.y==y))return die();
-sn.unshift({x,y});if(a){pt+=8;gw+=.6;place();sco();hp(0);if(gr){gw-=1;lt=null}else lt=sn.pop()}else lt=sn.pop();ls=n}
+sn.unshift({x,y});if(a){pt+=8;lt=null;place();sco();hp(0)}else lt=sn.pop();ls=n}
 function sco(){sg.clearRect(0,0,120,25);sg.fillStyle=COL;
 String(pt).padStart(6,'0').split('').forEach((n,i)=>{const p=DG[n];
 for(let r=0;r<5;r++)for(let k=0;k<3;k++)if(p[r*3+k]=='1')sg.fillRect((i*4+k)*5,r*5,4,4)})}
@@ -401,36 +401,56 @@ for(let i=1;i<sn.length;i++)u.push({x:u[i-1].x+wx(sn[i].x-sn[i-1].x),y:u[i-1].y+
 const l=u[u.length-1],h={x:u[0].x-d.x*(1-p),y:u[0].y-d.y*(1-p)};let t=l;
 if(lt){const e=sn[sn.length-1],a=l.x+wx(lt.x-e.x),b=l.y+wy(lt.y-e.y);t={x:a+(l.x-a)*p,y:b+(l.y-b)*p}}
 return[h,...u.slice(1),t]}
-function drawSnake(P){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
-for(const o of P){x0=Math.min(x0,o.x);x1=Math.max(x1,o.x);y0=Math.min(y0,o.y);y1=Math.max(y1,o.y)}
+/* rounded corners: turns the cell-to-cell path into a smooth, finely sampled curve (grid units) */
+function smooth(P){const out=[P[0]];
+const line=b=>{const a=out[out.length-1],n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/.25);for(let k=1;k<=n;k++)out.push({x:a.x+(b.x-a.x)*k/n,y:a.y+(b.y-a.y)*k/n})};
+for(let i=1;i<P.length-1;i++){const o=P[i-1],p=P[i],q2=P[i+1],l1=Math.hypot(o.x-p.x,o.y-p.y),l2=Math.hypot(q2.x-p.x,q2.y-p.y),r=Math.min(.5,l1,l2);
+if(r<.001){line(p);continue}
+const a={x:p.x+(o.x-p.x)*r/l1,y:p.y+(o.y-p.y)*r/l1},b={x:p.x+(q2.x-p.x)*r/l2,y:p.y+(q2.y-p.y)*r/l2};line(a);
+for(let k=1;k<=6;k++){const t=k/6,u=1-t;out.push({x:u*u*a.x+2*u*t*p.x+t*t*b.x,y:u*u*a.y+2*u*t*p.y+t*t*b.y})}}
+line(P[P.length-1]);return out}
+function drawSnake(P){const S=smooth(P),L=[0];for(let k=1;k<S.length;k++)L.push(L[k-1]+Math.hypot(S[k].x-S[k-1].x,S[k].y-S[k-1].y));
+const len=L[L.length-1],tp=Math.min(3.5,len*.5)||1,wd=k=>Z*.72*(L[k]>len-tp?.38+.62*(len-L[k])/tp:1);
+let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const o of S){x0=Math.min(x0,o.x);x1=Math.max(x1,o.x);y0=Math.min(y0,o.y);y1=Math.max(y1,o.y)}
+const SKN=SK[PR.eq.sk]||SK.classic,rb=SKN.c=='rainbow',c1=SKN.c&&!rb?SKN.c[0]:COL,c2=SKN.c&&!rb?SKN.c[1]+'b0':'#ffffff50',hh=x=>'hsl('+((x+performance.now()/18)%360)+',80%,60%)';
 g.save();g.beginPath();g.rect(M,M,CO*Z,RO*Z);g.clip();g.lineCap=g.lineJoin='round';g.setLineDash([]);
 for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){
 if(x1+i*CO<-1||x0+i*CO>CO||y1+j*RO<-1||y0+j*RO>RO)continue;
 const f=o=>[(o.x+i*CO+.5)*Z+M,(o.y+j*RO+.5)*Z+M];
-const path=()=>{g.beginPath();P.forEach((o,k)=>{const[a,b]=f(o);k?g.lineTo(a,b):g.moveTo(a,b)})};
-const SKN=SK[PR.eq.sk]||SK.classic,rb=SKN.c=='rainbow',c1=SKN.c&&!rb?SKN.c[0]:COL,c2=SKN.c&&!rb?SKN.c[1]+'90':'#ffffff30',hh=x=>'hsl('+((x+performance.now()/18)%360)+',80%,60%)';
-g.lineWidth=Z*.5;
-if(rb){for(let k=0;k<P.length-1;k++){g.beginPath();let[a,b]=f(P[k]);g.moveTo(a,b);[a,b]=f(P[k+1]);g.lineTo(a,b);g.strokeStyle=hh(k*26);g.stroke()}}else{g.strokeStyle=c1;path();g.stroke()}
-g.strokeStyle=c2;g.lineWidth=Z*.14;path();g.stroke();
-const[hx,hy]=f(P[0]);g.fillStyle=rb?hh(0):c1;g.beginPath();g.arc(hx,hy,Z*.32,0,7);g.fill();
-g.fillStyle='#000';
-for(const s of[-1,1]){g.beginPath();g.arc(hx+d.x*Z*.08-d.y*s*Z*.15,hy+d.y*Z*.08+d.x*s*Z*.15,Z*.07,0,7);g.fill()}}
+const pass=(wf,col)=>{for(let k=S.length-1;k>0;k--){g.beginPath();g.moveTo(...f(S[k]));g.lineTo(...f(S[k-1]));g.lineWidth=wf(wd(k));g.strokeStyle=col(k);g.stroke()}};
+pass(w=>w+8,()=>'#000a');
+pass(w=>w,k=>rb?hh(L[k]*26):c1);
+pass(w=>w*.26,()=>c2);
+const[hx,hy]=f(S[0]),near=Math.abs(sn[0].x-fd.x)+Math.abs(sn[0].y-fd.y)<=3;
+g.save();g.translate(hx,hy);g.rotate(Math.atan2(d.y,d.x));
+if(near&&!ov){g.strokeStyle='#ff4d6d';g.lineWidth=4;g.beginPath();g.moveTo(Z*.45,0);g.lineTo(Z*.78,0);g.lineTo(Z*.95,-Z*.14);g.moveTo(Z*.78,0);g.lineTo(Z*.95,Z*.14);g.stroke()}
+g.fillStyle=rb?hh(0):c1;g.strokeStyle='#000a';g.lineWidth=4;g.beginPath();g.ellipse(Z*.04,0,Z*.52,Z*.44,0,0,7);g.stroke();g.fill();
+for(const s of[-1,1]){g.fillStyle='#fff';g.beginPath();g.arc(Z*.12,s*Z*.21,Z*.15,0,7);g.fill();g.fillStyle='#000';g.beginPath();g.arc(Z*.17,s*Z*.21,Z*.08,0,7);g.fill()}
 g.restore()}
-function render(n){const p=run?Math.min(1,(n-ls)/sp()):1;
-g.fillStyle='#000';g.fillRect(0,0,W,H);
+g.restore()}
+function apple(n){const s=1+Math.sin(n/220)*.07,R=Z*.36;g.save();g.translate(M+fd.x*Z+Z/2,M+fd.y*Z+Z/2);
+const gl=g.createRadialGradient(0,0,4,0,0,Z);gl.addColorStop(0,'#ff4d4d55');gl.addColorStop(1,'#ff4d4d00');g.fillStyle=gl;g.fillRect(-Z,-Z,Z*2,Z*2);g.scale(s,s);
+g.fillStyle='#ef3b3b';g.beginPath();g.moveTo(0,-R*.55);g.bezierCurveTo(R*1.5,-R*1.35,R*1.45,R*.95,R*.35,R*1.1);g.quadraticCurveTo(0,R*.9,-R*.35,R*1.1);g.bezierCurveTo(-R*1.45,R*.95,-R*1.5,-R*1.35,0,-R*.55);g.fill();
+g.strokeStyle='#8a5a2b';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(0,-R*.55);g.quadraticCurveTo(0,-R,R*.2,-R*1.3);g.stroke();
+g.fillStyle='#5fd068';g.beginPath();g.ellipse(R*.65,-R*1.1,R*.45,R*.22,-.5,0,7);g.fill();
+g.fillStyle='#ffffff90';g.beginPath();g.ellipse(-R*.55,-R*.2,R*.16,R*.3,.6,0,7);g.fill();g.restore()}
+function render(n){const p=run?Math.min(1,prog):1;
+g.setTransform(c.width/W,0,0,c.height/H,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
+g.fillStyle='#0c120e';for(let y=0;y<RO;y++)for(let x=y%2;x<CO;x+=2)g.fillRect(M+x*Z,M+y*Z,Z,Z);
 g.strokeStyle=COL;g.lineWidth=8;g.setLineDash(md?[]:[10,12]);g.strokeRect(M-18,M-18,CO*Z+36,RO*Z+36);
-const s=1+Math.sin(n/200)*.08;g.save();g.translate(M+fd.x*Z+Z/2,M+fd.y*Z+Z/2);g.scale(s,s);g.fillStyle='#ffd166';
-[[0,0],[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>g.fillRect(a*Z*.26-Z*.13,b*Z*.26-Z*.13,Z*.26,Z*.26));g.restore();
+apple(n);
 drawSnake(bp(p));
 if(!run&&!ov){g.textAlign='center';g.fillStyle=COL;g.font='120px sans-serif';g.fillText('✥',W/2,H/2-60);
 g.font='bold 68px "Arial Rounded MT Bold",Arial,sans-serif';g.fillText(ov?_('over'):_('start'),W/2,H/2+60);
 if(ov){g.font='bold 40px Arial,sans-serif';g.fillText(_('rest'),W/2,H/2+132)}}}
-function loop(n){requestAnimationFrame(loop);if(run&&n-ls>=sp())step(n);render(n)}
+let prog=0,lf=0;
+function loop(n){requestAnimationFrame(loop);const dt=Math.min(50,Math.max(0,n-lf));lf=n;
+if(run){prog+=dt/sp()*(q.length?1.5:1);if(prog>=1){prog=Math.min(prog-1,.9);step(n)}}render(n)}
 let tx,ty,on=0;
 function pos(e){return e.touches?e.touches[0]:e}
 function ts(e){if(e.target.closest('button,#lb,#go,#hw,#shp,#jn,#bsel,#frs,#chs,#ars'))return;const p=pos(e);tx=p.clientX;ty=p.clientY;on=1}
 function tmv(e){if(!on||!inG)return;e.preventDefault();const p=pos(e),a=p.clientX-tx,b=p.clientY-ty,x=Math.abs(a),y=Math.abs(b);
-if(Math.max(x,y)>20&&(x>y*1.5||y>x*1.5)){if(x>y)go(a>0?1:-1,0);else go(0,b>0?1:-1);tx=p.clientX;ty=p.clientY}}
+if(Math.max(x,y)>18&&(x>y*1.2||y>x*1.2)){if(x>y)go(a>0?1:-1,0);else go(0,b>0?1:-1);tx=p.clientX;ty=p.clientY}}
 document.addEventListener('touchstart',ts,{passive:false});
 document.addEventListener('touchmove',tmv,{passive:false});
 document.addEventListener('touchend',()=>on=0);
