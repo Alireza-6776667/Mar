@@ -1485,5 +1485,23 @@ e.insertAdjacentHTML('beforeend','<svg class="gvf" viewBox="0 0 52 94" preserveA
 return e};
 })();
 </script>
+<script>
+/* gameVex: classic court cards (public-domain deck by Byron Knoll); drawn art stays as offline fallback */
+(function(){
+var BASE='https://cdn.jsdelivr.net/gh/notpeter/Vector-Playing-Cards@861b338eb931d635c442b568071e3829e552f383/cards-svg/';
+var st=document.createElement('style');
+st.textContent='.pc .gvi{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;display:none;pointer-events:none;background:#fff;-webkit-user-drag:none}.pc.real .gvi{display:block}.pc.real>:not(.gvi){display:none}';
+document.head.appendChild(st);
+var url=function(c){return BASE+HR[hR(c)]+'SHCD'.charAt(hS(c))+'.svg'};
+var old=window.hcard,pre;
+window.hcard=function(c,cls){
+var e=old(c,cls),r=HR[hR(c)];if(r!='J'&&r!='Q'&&r!='K')return e;
+var i=new Image();i.className='gvi';i.alt='';i.draggable=false;
+i.onload=function(){e.classList.add('real')};i.src=url(c);e.append(i);return e};
+/* load all 12 once when Hokm starts, so cards do not pop in late */
+var deal=window.hkDeal;
+window.hkDeal=function(){if(!pre)pre=[9,10,11,22,23,24,35,36,37,48,49,50].map(function(c){var i=new Image();i.src=url(c);return i});deal.apply(this,arguments)};
+})();
+</script>
 </body>
 </html>
