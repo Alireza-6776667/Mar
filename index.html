@@ -1519,5 +1519,52 @@ const set={},add=(x,y)=>set[x+','+y]=[x,y];[2,3].forEach(x=>[2,3].forEach(y=>add
 delete set[(F[0]+B[0]>0?2:3)+','+(F[1]+B[1]>0?2:3)];
 Object.values(set).forEach(p=>px(p[0],p[1]))})};
 </script>
+<script>
+/* gameVex: player avatars — tap your own circle to choose; friends see it too */
+(function(){
+var LIST=['🦁','🦊','🐺','🐯','🐼','🦅','🐍','🐉','😎','👑','🔥'];
+var st=document.createElement('style');
+st.textContent='.av2.gve{font-size:32px!important;background-color:#2a2a30!important}.gvpen{position:absolute;right:-6px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:#f5cf3d;color:#000;font-size:13px;display:grid;place-items:center;font-style:normal}#gvpk{position:fixed;inset:0;z-index:200;background:#000b;display:flex;align-items:flex-end}#gvpk>div{width:100%;background:#1b1b1d;border-radius:26px 26px 0 0;padding:18px 16px calc(20px + var(--sb));display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#gvpk b{grid-column:1/-1;text-align:center;font-size:18px}#gvpk button{height:62px;border:2px solid #333;border-radius:18px;background:#262629;color:#fff;font:700 28px inherit}#gvpk button.on{border-color:#f5cf3d}#gvpk button.t{font-size:13px}';
+document.head.appendChild(st);
+function photo(){try{return TG.initDataUnsafe.user.photo_url||''}catch(e){return ''}}
+function mine(){var v='';try{v=localStorage.av||''}catch(e){}return v||photo()}
+var ok={};
+function paint(a,name,v,i){
+var cn=[].slice.call(a.children);
+a.classList.remove('gve');a.style.backgroundImage='';
+a.style.backgroundColor=['#e8584a','#6ccf70','#f2d04b','#5aa9e6','#b784e0'][i%5];
+var ch=(Array.from(String(name||'?').normalize('NFKC').trim())[0]||'?').toUpperCase();
+if(LIST.indexOf(v)>=0){ch=v;a.classList.add('gve')}
+a.textContent=ch;cn.forEach(function(x){a.append(x)});
+if(/^https:\/\//.test(v||'')){var show=function(){a.firstChild.textContent='';a.style.backgroundImage='url("'+encodeURI(v)+'")';a.style.backgroundSize='cover'};
+if(ok[v])show();else{var im=new Image();im.onload=function(){ok[v]=1;if(a.isConnected)show()};im.src=v}}}
+function pick(){
+var o=E('div');o.id='gvpk';var box=E('div');box.append(E('b','',lg=='fa'?'آواتارت رو انتخاب کن':'Choose your avatar'));
+var cur='';try{cur=localStorage.av||''}catch(e){}
+[''].concat(LIST).forEach(function(v){var b=E('button',(v==cur?'on':'')+(v?'':' t'),v||(lg=='fa'?'عکس / حرف':'Photo / letter'));
+b.onclick=function(){try{localStorage.av=v}catch(e){}o.remove();refresh()};box.append(b)});
+o.onclick=function(e){if(e.target===o)o.remove()};o.append(box);document.body.append(o)}
+function refresh(){
+if(NET&&NET.role=='guest'){try{NET.conn.send({a:'av',v:mine()})}catch(e){}}
+if(HG&&!$('hk').hidden)hkBc();else if(U&&!$('un').hidden)ur();else if(HV&&!$('hk').hidden)hkR();else if(V&&!$('un').hidden)rv()}
+/* host: remember each friend's choice */
+function listen(){if(!NET||NET.role!='host')return;NET.peers.forEach(function(p){if(p.gvl)return;p.gvl=1;p.conn.on('data',function(d){if(d&&d.a=='av'){p.ph=String(d.v||'').slice(0,300);refresh()}})})}
+function peerAv(s,list){var p=list.filter(Boolean).length;return p}
+var view=window.hkView;
+window.hkView=function(s){var v=view(s);v.av=[0,1,2,3].map(function(i){if(i==0)return mine();var p=NET&&NET.peers&&NET.peers.filter(function(x){return x.hs==i})[0];return p?p.ph:''});return v};
+window.ur=function(){listen();var av=U.nm.map(function(n,i){if(i==0)return mine();var p=NET&&NET.seats&&NET.seats[i];return p?p.ph:''});
+V=mkv(0);V.ev=U.ev;V.av=av;rv();if(NET&&NET.role=='host')NET.seats.forEach(function(s,i){if(s&&s.conn.open){var v=mkv(i);v.ev=U.ev;v.av=av;s.conn.send({v:v})}})};
+var bc=window.hkBc;window.hkBc=function(){listen();bc.apply(this,arguments)};
+var sent=null;
+function seats(sel,view){
+if(NET&&NET.role=='guest'&&NET.conn&&sent!==NET.conn){sent=NET.conn;try{NET.conn.send({a:'av',v:mine()})}catch(e){}}
+[].forEach.call(document.querySelectorAll(sel),function(x,r){
+var s=x.dataset.s!=null?+x.dataset.s:(view.me+r)%4,a=x.querySelector('.av2'),me=s==view.me;
+paint(a,view.nm[s],me?mine():(view.av&&view.av[s]),s);
+if(me){a.append(E('i','gvpen','✎'));x.style.cursor='pointer';x.style.zIndex=40;x.onclick=pick}})}
+var h=window.hkR;window.hkR=function(){h.apply(this,arguments);if(HV)seats('#hse .hseat',HV)};
+var u=window.rv;window.rv=function(){u.apply(this,arguments);if(V)seats('#gu-z .hseat',V)};
+})();
+</script>
 </body>
 </html>
