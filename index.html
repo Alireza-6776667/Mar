@@ -1699,5 +1699,14 @@ for(const k in art)art[k].forEach(img);applyBack();
 })();
 </script>
 <style>@media (max-height:760px){#hkz .gvt{--w:52px}#hse .hseat .av2{width:46px;height:46px;font-size:20px}#hse .hseat.hs0{top:95%}#hse .hs0 .nm{display:none}}</style><script>if(innerHeight<=760)REL[0].y=56</script>
+<style>#w{padding-top:calc(8px + var(--st))}#c{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 200px - var(--st))*.7692))!important}</style>
+<script>
+/* gameVex: real full screen on phones, and group links that open a Snake mode */
+(function(){
+try{if(TG&&TG.initData&&/^(ios|android)/.test(TG.platform)&&TG.isVersionAtLeast('8.0')&&!TG.isFullscreen)TG.requestFullscreen()}catch(e){}
+let m=null;try{m=/^m([012])$/.exec(TG.initDataUnsafe.start_param||'')}catch(e){}
+if(m){md=+m[1];mark();selg('snake');$('ps').onclick()}
+})();
+</script>
 </body>
 </html>
