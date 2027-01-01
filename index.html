@@ -1751,5 +1751,20 @@ const go0=window.showGO;window.showGO=function(pb){go0(pb);if(!$('go').hidden)co
 applyAll();
 })();
 </script>
+<style>
+/* full screen: keep headers and close buttons under Telegram's own buttons */
+#st,#lb,#shp,#hw,#chs,#ars{padding-top:calc(14px + var(--st))!important}
+#sx,#lx{top:calc(10px + var(--st))!important}
+</style>
+<script>
+/* profile photos go through our worker, because t.me is blocked on many networks */
+(function(){
+const PH=API.replace(/api$/,'ph')+'?u=';
+const fix=el=>{const m=/url\("?(https:\/\/t\.me\/[^")]+)/.exec(el.style.backgroundImage||'');if(!m)return;
+const u=PH+encodeURIComponent(decodeURI(m[1]));el.style.backgroundImage='url("'+u+'")';el.style.backgroundSize='cover';el.style.backgroundPosition='center';
+const im=new Image();im.onerror=()=>{const n=el.parentElement&&el.parentElement.querySelector('.n,.nm,b');el.style.background='#5aa9e6';el.textContent=(n&&n.textContent.trim().charAt(0).toUpperCase())||'?'};im.src=u};
+new MutationObserver(list=>list.forEach(r=>{if(r.type=='attributes')return fix(r.target);r.addedNodes.forEach(n=>{if(n.nodeType==1){fix(n);n.querySelectorAll('[style*="t.me"]').forEach(fix)}})})).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style']});
+})();
+</script>
 </body>
 </html>
